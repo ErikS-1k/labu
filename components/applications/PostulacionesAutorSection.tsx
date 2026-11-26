@@ -8,10 +8,7 @@ import { iniciarConversacion } from '@/app/actions/mensajes'
 
 type UserInfo = {
   first_name: string | null
-  last_name: string | null
   username: string | null
-  email: string | null
-  phone: string | null
   rating_avg: number | null
   rating_count: number | null
 }
@@ -66,7 +63,7 @@ export default function PostulacionesAutorSection({ initialPostulaciones, postId
           // Fetchear con datos del usuario (el payload de Realtime no incluye el JOIN)
           const { data } = await supabase
             .from('applications')
-            .select('id, status, message, created_at, applicant_id, confirmed_by_client, confirmed_by_worker, completed_at, users(first_name, last_name, username, email, phone, rating_avg, rating_count)')
+            .select('id, status, message, created_at, applicant_id, confirmed_by_client, confirmed_by_worker, completed_at, users(first_name, username, rating_avg, rating_count)')
             .eq('id', nueva.id)
             .single()
 
@@ -99,7 +96,8 @@ export default function PostulacionesAutorSection({ initialPostulaciones, postId
         <div className="flex flex-col gap-4">
           {postulaciones.map(p => {
             const ap = p.users
-            const nombre = [ap?.first_name, ap?.last_name].filter(Boolean).join(' ') || ap?.username || 'Usuario'
+            // Solo el nombre: el apellido es privado (ver tabla de visibilidad en CLAUDE.md)
+            const nombre = ap?.first_name || ap?.username || 'Usuario'
             return (
               <div key={p.id} className={`rounded-lg border p-4 ${
                 p.status === 'aceptado'  ? 'border-green-200 bg-green-50' :

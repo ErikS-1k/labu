@@ -51,7 +51,7 @@ export default async function PostPage({
 
   const { data: post } = await supabase
     .from('posts')
-    .select('id, user_id, type, title, description, category, modality, presencialidad, temporal_duration, price, price_type, location, is_active, users(username, first_name, fecha_nacimiento, avatar_url, bio, location, rating_avg, rating_count, email, phone)')
+    .select('id, user_id, type, title, description, category, modality, presencialidad, temporal_duration, price, price_type, location, is_active, users(username, first_name, avatar_url, bio, location, rating_avg, rating_count)')
     .eq('id', id)
     .maybeSingle()
 
@@ -96,7 +96,7 @@ export default async function PostPage({
 
     esAutor
       ? supabase.from('applications')
-          .select('id, status, message, created_at, applicant_id, confirmed_by_client, confirmed_by_worker, completed_at, users(first_name, last_name, username, email, phone, rating_avg, rating_count)')
+          .select('id, status, message, created_at, applicant_id, confirmed_by_client, confirmed_by_worker, completed_at, users(first_name, username, rating_avg, rating_count)')
           .eq('post_id', id)
           .order('created_at', { ascending: true })
       : Promise.resolve({ data: null }),
@@ -123,31 +123,17 @@ export default async function PostPage({
   const origin = from ? ORIGINS[from] : null
 
   const autor = post.users as unknown as {
-    username:         string | null
-    first_name:       string | null
-    fecha_nacimiento: string | null
-    avatar_url:       string | null
-    bio:              string | null
-    location:         string | null
-    rating_avg:       number | null
-    rating_count:     number | null
-    email:            string | null
-    phone:            string | null
+    username:     string | null
+    first_name:   string | null
+    avatar_url:   string | null
+    bio:          string | null
+    location:     string | null
+    rating_avg:   number | null
+    rating_count: number | null
   } | null
 
   const autorNombre  = autor?.first_name ?? autor?.username ?? 'Usuario'
   const autorInicial = autorNombre[0].toUpperCase()
-
-  function calcularEdad(fecha: string | null | undefined): number | null {
-    if (!fecha) return null
-    const hoy = new Date()
-    const nac = new Date(fecha)
-    let edad = hoy.getFullYear() - nac.getFullYear()
-    const mDiff = hoy.getMonth() - nac.getMonth()
-    if (mDiff < 0 || (mDiff === 0 && hoy.getDate() < nac.getDate())) edad--
-    return edad
-  }
-  const autorEdad = calcularEdad(autor?.fecha_nacimiento)
 
   return (
     <main className="mx-auto max-w-4xl px-4 py-8">
@@ -295,7 +281,7 @@ export default async function PostPage({
                   )}
                   <div>
                     <p className="font-semibold text-white">
-                      {autorNombre}{autorEdad !== null ? `, ${autorEdad}` : ''}
+                      {autorNombre}
                     </p>
                     {(autor.rating_count ?? 0) > 0 && (
                       <p className="text-xs text-zinc-400">

@@ -30,10 +30,11 @@ export default async function EditarPerfilPage() {
   const user = await getAuthUser()
 
   const [{ data: perfil }, { data: secciones }] = await Promise.all([
+    // last_name, phone y email no se pueden leer con un select directo (solo columnas
+    // públicas): mi_perfil() devuelve la fila completa del usuario logueado
     supabase
-      .from('users')
+      .rpc('mi_perfil')
       .select('username, first_name, last_name, headline, bio, location, phone, email, avatar_url')
-      .eq('id', user!.id)
       .single(),
     supabase
       .from('profile_sections')

@@ -27,10 +27,11 @@ export default async function PanelPage() {
   let step4Done = false
   if (user) {
     const [{ data: perfil }, { count: postsCount }] = await Promise.all([
+      // first_login y onboarding_notifications_done no tienen permiso de lectura directa
+      // (solo las columnas públicas): se leen con mi_perfil(), que devuelve la fila propia
       supabase
-        .from('users')
-        .select('first_name, avatar_url, bio, location, first_login, onboarding_notifications_done')
-        .eq('id', user.id)
+        .rpc('mi_perfil')
+        .select('avatar_url, bio, location, first_login, onboarding_notifications_done')
         .single(),
       supabase
         .from('posts')

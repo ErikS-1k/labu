@@ -61,9 +61,10 @@ export default async function PerfilPage({
     { data: ratings },
     { data: activosRaw, count: activosCount },
     { data: secciones },
+    { data: privado },
   ] = await Promise.all([
     supabase.from('users')
-      .select('id, username, first_name, last_name, headline, bio, location, rating_avg, rating_count, avatar_url')
+      .select('id, username, first_name, headline, bio, location, rating_avg, rating_count, avatar_url')
       .eq('id', id).single(),
 
     supabase.from('verifications')
@@ -89,13 +90,18 @@ export default async function PerfilPage({
       .eq('user_id', id)
       .order('type')
       .order('order'),
+
+    // last_name solo en el perfil propio (ver tabla de visibilidad en CLAUDE.md).
+    // No tiene permiso de lectura directa: se pide con mi_perfil(), que solo devuelve la fila propia
+    esPropio
+      ? supabase.rpc('mi_perfil').select('last_name').maybeSingle()
+      : Promise.resolve({ data: null }),
   ])
 
   if (!perfil) notFound()
 
-  // last_name solo en el perfil propio (ver tabla de visibilidad en CLAUDE.md)
   const nombre = esPropio
-    ? [perfil.first_name, perfil.last_name].filter(Boolean).join(' ') || perfil.username || 'Usuario'
+    ? [perfil.first_name, privado?.last_name].filter(Boolean).join(' ') || perfil.username || 'Usuario'
     : perfil.first_name || perfil.username || 'Usuario'
   const inicial = nombre[0].toUpperCase()
 
